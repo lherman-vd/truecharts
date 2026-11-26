@@ -21,8 +21,11 @@
     {{- end -}}
   {{- end }}
 
+{{/* A null ID is left out, so the cluster sets it (eg OpenShift) */}}
 moverSecurityContext:
-  runAsUser: {{ $sec.runAsUser }}
-  runAsGroup: {{ $sec.runAsGroup }}
-  fsGroup: {{ $sec.fsGroup }}
+  {{- range $item := (list "runAsUser" "runAsGroup" "fsGroup") }}
+    {{- if not (kindIs "invalid" (get $sec $item)) }}
+  {{ $item }}: {{ get $sec $item }}
+    {{- end }}
+  {{- end }}
 {{- end -}}

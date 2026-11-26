@@ -78,14 +78,19 @@ objectData: The object data to be used to render the container.
     {{- $fixed = mustAppend $fixed (dict "k" "NVIDIA_VISIBLE_DEVICES" "v" "void") -}}
   {{- end -}}
 
-  {{/* If running as root and PUID is set (0 or greater), set related envs */}}
-  {{- if and (or (eq (int $secContext.runAsUser) 0) (eq (int $secContext.runAsGroup) 0)) (ge (int $PUID) 0) -}}
+  {{/* If running as root and PUID is set (0 or greater), set related envs. A null ID is set by the cluster, so it is not root */}}
+  {{- $rootUser := and (not (kindIs "invalid" $secContext.runAsUser)) (eq (int $secContext.runAsUser) 0) -}}
+  {{- $rootGroup := and (not (kindIs "invalid" $secContext.runAsGroup)) (eq (int $secContext.runAsGroup) 0) -}}
+  {{- if and (or $rootUser $rootGroup) (ge (int $PUID) 0) -}}
     {{- $fixed = mustAppend $fixed (dict "k" "PUID" "v" $PUID) -}}
     {{- $fixed = mustAppend $fixed (dict "k" "USER_ID" "v" $PUID) -}}
     {{- $fixed = mustAppend $fixed (dict "k" "UID" "v" $PUID) -}}
-    {{- $fixed = mustAppend $fixed (dict "k" "PGID" "v" $PGID) -}}
-    {{- $fixed = mustAppend $fixed (dict "k" "GROUP_ID" "v" $PGID) -}}
-    {{- $fixed = mustAppend $fixed (dict "k" "GID" "v" $PGID) -}}
+    {{/* A null fsGroup is set by the cluster, so the group is not known */}}
+    {{- if not (kindIs "invalid" $PGID) -}}
+      {{- $fixed = mustAppend $fixed (dict "k" "PGID" "v" $PGID) -}}
+      {{- $fixed = mustAppend $fixed (dict "k" "GROUP_ID" "v" $PGID) -}}
+      {{- $fixed = mustAppend $fixed (dict "k" "GID" "v" $PGID) -}}
+    {{- end -}}
   {{- end -}}
   {{/* If rootFS is readOnly OR does not as root, let s6 containers to know that fs is readonly */}}
   {{- if or $secContext.readOnlyRootFilesystem $secContext.runAsNonRoot -}}

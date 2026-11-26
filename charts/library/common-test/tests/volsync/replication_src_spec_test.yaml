@@ -761,3 +761,65 @@ tests:
             limits:
               cpu: 500m
               memory: 1Gi
+
+  - it: should leave out the mover IDs set to null
+    set:
+      persistence:
+        srcbackup:
+          enabled: true
+          type: pvc
+          mountPath: /backedup
+          volsync:
+            - name: mybackup1
+              type: restic
+              credentials: mys3
+              dest:
+                enabled: false
+              src:
+                enabled: true
+                moverSecurityContext:
+                  runAsUser: null
+                  runAsGroup: null
+                  fsGroup: null
+      credentials: *credentials
+    asserts:
+      - documentIndex: 1
+        isKind:
+          of: ReplicationSource
+      - documentIndex: 1
+        isNullOrEmpty:
+          path: spec.restic.moverSecurityContext
+
+  - it: should override the mover IDs set to null from "global"
+    set:
+      securityContext:
+        container:
+          runAsUser: null
+          runAsGroup: null
+        pod:
+          fsGroup: null
+      persistence:
+        srcbackup:
+          enabled: true
+          type: pvc
+          mountPath: /backedup
+          volsync:
+            - name: mybackup1
+              type: restic
+              credentials: mys3
+              dest:
+                enabled: false
+              src:
+                enabled: true
+                moverSecurityContext:
+                  runAsUser: 1000
+      credentials: *credentials
+    asserts:
+      - documentIndex: 1
+        isKind:
+          of: ReplicationSource
+      - documentIndex: 1
+        equal:
+          path: spec.restic.moverSecurityContext
+          value:
+            runAsUser: 1000

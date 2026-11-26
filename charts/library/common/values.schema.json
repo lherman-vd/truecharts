@@ -11167,8 +11167,11 @@
              "description": "AppArmor profile of the containers of the pod."
             },
             "fsGroup": {
-             "type": "integer",
-             "description": "Group ID owning the volumes of the pod, and the files created in them."
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "Group ID owning the volumes of the pod, and the files created in them. Defaults to `securityContext.pod.fsGroup`, `null` leaves it out."
             },
             "fsGroupChangePolicy": {
              "type": "string",
@@ -11179,16 +11182,22 @@
              "description": "Whether the ownership of the volumes is changed on mount."
             },
             "runAsGroup": {
-             "type": "integer",
-             "description": "Group ID of the first process of the containers of the pod."
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "Group ID of the first process of the containers of the pod. Defaults to `securityContext.container.runAsGroup`, `null` leaves it out."
             },
             "runAsNonRoot": {
              "type": "boolean",
              "description": "Whether the containers of the pod must run as a non-root user."
             },
             "runAsUser": {
-             "type": "integer",
-             "description": "User ID of the first process of the containers of the pod."
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "User ID of the first process of the containers of the pod. Defaults to `securityContext.container.runAsUser`, `null` leaves it out."
             },
             "seLinuxChangePolicy": {
              "type": "string",
@@ -11402,8 +11411,11 @@
              "description": "AppArmor profile of the containers of the pod."
             },
             "fsGroup": {
-             "type": "integer",
-             "description": "Group ID owning the volumes of the pod, and the files created in them."
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "Group ID owning the volumes of the pod, and the files created in them. Defaults to `securityContext.pod.fsGroup`, `null` leaves it out."
             },
             "fsGroupChangePolicy": {
              "type": "string",
@@ -11414,16 +11426,22 @@
              "description": "Whether the ownership of the volumes is changed on mount."
             },
             "runAsGroup": {
-             "type": "integer",
-             "description": "Group ID of the first process of the containers of the pod."
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "Group ID of the first process of the containers of the pod. Defaults to `securityContext.container.runAsGroup`, `null` leaves it out."
             },
             "runAsNonRoot": {
              "type": "boolean",
              "description": "Whether the containers of the pod must run as a non-root user."
             },
             "runAsUser": {
-             "type": "integer",
-             "description": "User ID of the first process of the containers of the pod."
+             "type": [
+              "integer",
+              "null"
+             ],
+             "description": "User ID of the first process of the containers of the pod. Defaults to `securityContext.container.runAsUser`, `null` leaves it out."
             },
             "seLinuxChangePolicy": {
              "type": "string",
@@ -16682,13 +16700,19 @@
      }
     },
     "runAsUser": {
-     "type": "integer",
-     "description": "User ID the container process runs as (`runAsUser`).",
+     "type": [
+      "integer",
+      "null"
+     ],
+     "description": "User ID the container process runs as (`runAsUser`). Set it to `null` to leave it out of the container, so the image or the cluster sets it (for example OpenShift, which assigns a UID from the range of the namespace). Helm drops a `null` that overrides a value set by the chart itself, and the default of common is used then. Dependencies have their own defaults, set them in `dependencies.$name.securityContext`.",
      "default": 568
     },
     "runAsGroup": {
-     "type": "integer",
-     "description": "Group ID the container process runs as (`runAsGroup`).",
+     "type": [
+      "integer",
+      "null"
+     ],
+     "description": "Group ID the container process runs as (`runAsGroup`). Set it to `null` to leave it out of the container, so the image or the cluster sets it.",
      "default": 568
     },
     "readOnlyRootFilesystem": {
@@ -16865,8 +16889,11 @@
    "type": "object",
    "properties": {
     "fsGroup": {
-     "type": "integer",
-     "description": "Group ID applied to mounted volumes.",
+     "type": [
+      "integer",
+      "null"
+     ],
+     "description": "Group ID applied to mounted volumes. Set it to `null` to leave it out of the pod, so the cluster sets it (for example OpenShift, which assigns a group from the range of the namespace).",
      "default": 568
     },
     "fsGroupChangePolicy": {

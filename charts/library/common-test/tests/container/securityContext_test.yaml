@@ -145,6 +145,122 @@ tests:
                 drop:
                   - ALL
 
+  - it: should leave out runAsUser and runAsGroup set to null from "global"
+    set:
+      image: *image
+      securityContext:
+        container:
+          runAsUser: null
+          runAsGroup: null
+      workload:
+        workload-name1:
+          enabled: true
+          primary: true
+          type: Deployment
+          podSpec:
+            containers:
+              container-name1:
+                enabled: true
+                primary: true
+                imageSelector: image
+                probes: *probes
+    asserts:
+      - documentIndex: &deploymentDoc 0
+        isKind:
+          of: Deployment
+      - documentIndex: *deploymentDoc
+        equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            privileged: false
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              add: []
+              drop:
+                - ALL
+      - documentIndex: *deploymentDoc
+        equal:
+          path: spec.template.spec.hostUsers
+          value: false
+
+  - it: should leave out runAsUser and runAsGroup set to null on container level
+    set:
+      image: *image
+      securityContext:
+        container:
+          runAsUser: 0
+          runAsGroup: 0
+      workload:
+        workload-name1:
+          enabled: true
+          primary: true
+          type: Deployment
+          podSpec:
+            containers:
+              container-name1:
+                enabled: true
+                primary: true
+                imageSelector: image
+                probes: *probes
+                securityContext:
+                  runAsUser: null
+                  runAsGroup: null
+    asserts:
+      - documentIndex: &deploymentDoc 0
+        isKind:
+          of: Deployment
+      - documentIndex: *deploymentDoc
+        equal:
+          path: spec.template.spec.containers[0].securityContext
+          value:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            privileged: false
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+            capabilities:
+              add: []
+              drop:
+                - ALL
+
+  - it: should override runAsUser and runAsGroup set to null from "global" on container level
+    set:
+      image: *image
+      securityContext:
+        container:
+          runAsUser: null
+          runAsGroup: null
+      workload:
+        workload-name1:
+          enabled: true
+          primary: true
+          type: Deployment
+          podSpec:
+            containers:
+              container-name1:
+                enabled: true
+                primary: true
+                imageSelector: image
+                probes: *probes
+                securityContext:
+                  runAsUser: 1000
+    asserts:
+      - documentIndex: &deploymentDoc 0
+        isKind:
+          of: Deployment
+      - documentIndex: *deploymentDoc
+        equal:
+          path: spec.template.spec.containers[0].securityContext.runAsUser
+          value: 1000
+      - documentIndex: *deploymentDoc
+        notExists:
+          path: spec.template.spec.containers[0].securityContext.runAsGroup
+
   - it: should keep runAsNonRoot true when runAsGroup is 0 and runAsUser is non-root
     set:
       image: *image
@@ -1072,7 +1188,7 @@ tests:
                   runAsUser: "568"
     asserts:
       - failedTemplate:
-          errorPattern: 'at ''/workload/workload-name1/podSpec/containers/container-name1/securityContext/runAsUser'': got string, want integer'
+          errorPattern: 'at ''/workload/workload-name1/podSpec/containers/container-name1/securityContext/runAsUser'': got string, want null or integer'
 
   - it: should fail with runAsGroup not an int
     set:
@@ -1093,7 +1209,7 @@ tests:
                   runAsGroup: "568"
     asserts:
       - failedTemplate:
-          errorPattern: 'at ''/workload/workload-name1/podSpec/containers/container-name1/securityContext/runAsGroup'': got string, want integer'
+          errorPattern: 'at ''/workload/workload-name1/podSpec/containers/container-name1/securityContext/runAsGroup'': got string, want null or integer'
 
   - it: should fail without seccompProfile
     set:

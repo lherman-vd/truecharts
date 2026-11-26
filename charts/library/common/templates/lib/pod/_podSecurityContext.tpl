@@ -66,9 +66,12 @@ objectData: The object data to be used to render the Pod.
 
   {{- range $containerName, $containerValues := $objectData.podSpec.containers -}}
     {{- $secContContainer := fromJson (include "tc.v1.common.lib.container.securityContext.calculate" (dict "rootCtx" $rootCtx "objectData" $containerValues)) }}
+    {{- /* A null runAsUser or runAsGroup is set by the cluster, so it is not root */}}
+    {{- $rootUser := and (not (kindIs "invalid" $secContContainer.runAsUser)) (lt ($secContContainer.runAsUser | int) 1) -}}
+    {{- $rootGroup := and (not (kindIs "invalid" $secContContainer.runAsGroup)) (lt ($secContContainer.runAsGroup | int) 1) -}}
     {{- if or $secContContainer.allowPrivilegeEscalation $secContContainer.privileged $secContContainer.capabilities.add
         (not $secContContainer.readOnlyRootFilesystem) (not $secContContainer.runAsNonRoot)
-        (lt ($secContContainer.runAsUser | int) 1) (lt ($secContContainer.runAsGroup | int) 1) -}}
+        $rootUser $rootGroup -}}
       {{- $hostUsers = true -}}
     {{- end -}}
   {{- end -}}
@@ -98,7 +101,8 @@ objectData: The object data to be used to render the Pod.
     {{- end -}}
   {{- end -}}
 
-  {{- if or (kindIs "invalid" $secContext.fsGroup) (eq (toString $secContext.fsGroup) "") -}}
+  {{/* A null fsGroup is left to the cluster (eg OpenShift) */}}
+  {{- if and (kindIs "string" $secContext.fsGroup) (eq $secContext.fsGroup "") -}}
     {{- fail "Pod - Expected non-empty [fsGroup]" -}}
   {{- end -}}
 
@@ -108,8 +112,9 @@ objectData: The object data to be used to render the Pod.
   {{- if not $secContext.fsGroupChangePolicy -}}
     {{- fail "Pod - Expected non-empty [fsGroupChangePolicy]" -}}
   {{- end -}}
-  {{- /* Keeps the newline before the next line */}}
+  {{- if not (kindIs "invalid" $secContext.fsGroup) }}
 fsGroup: {{ include "tc.v1.common.helper.makeIntOrNoop" $secContext.fsGroup }}
+  {{- end }}
 fsGroupChangePolicy: {{ $secContext.fsGroupChangePolicy }}
   {{- with $secContext.supplementalGroups }}
 supplementalGroups:

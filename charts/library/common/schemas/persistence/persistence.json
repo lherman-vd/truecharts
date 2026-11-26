@@ -1211,8 +1211,11 @@
                       "description": "AppArmor profile of the containers of the pod."
                     },
                     "fsGroup": {
-                      "type": "integer",
-                      "description": "Group ID owning the volumes of the pod, and the files created in them."
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Group ID owning the volumes of the pod, and the files created in them. Defaults to `securityContext.pod.fsGroup`, `null` leaves it out."
                     },
                     "fsGroupChangePolicy": {
                       "type": "string",
@@ -1223,16 +1226,22 @@
                       "description": "Whether the ownership of the volumes is changed on mount."
                     },
                     "runAsGroup": {
-                      "type": "integer",
-                      "description": "Group ID of the first process of the containers of the pod."
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Group ID of the first process of the containers of the pod. Defaults to `securityContext.container.runAsGroup`, `null` leaves it out."
                     },
                     "runAsNonRoot": {
                       "type": "boolean",
                       "description": "Whether the containers of the pod must run as a non-root user."
                     },
                     "runAsUser": {
-                      "type": "integer",
-                      "description": "User ID of the first process of the containers of the pod."
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "User ID of the first process of the containers of the pod. Defaults to `securityContext.container.runAsUser`, `null` leaves it out."
                     },
                     "seLinuxChangePolicy": {
                       "type": "string",
@@ -1447,8 +1456,11 @@
                       "description": "AppArmor profile of the containers of the pod."
                     },
                     "fsGroup": {
-                      "type": "integer",
-                      "description": "Group ID owning the volumes of the pod, and the files created in them."
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Group ID owning the volumes of the pod, and the files created in them. Defaults to `securityContext.pod.fsGroup`, `null` leaves it out."
                     },
                     "fsGroupChangePolicy": {
                       "type": "string",
@@ -1459,16 +1471,22 @@
                       "description": "Whether the ownership of the volumes is changed on mount."
                     },
                     "runAsGroup": {
-                      "type": "integer",
-                      "description": "Group ID of the first process of the containers of the pod."
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "Group ID of the first process of the containers of the pod. Defaults to `securityContext.container.runAsGroup`, `null` leaves it out."
                     },
                     "runAsNonRoot": {
                       "type": "boolean",
                       "description": "Whether the containers of the pod must run as a non-root user."
                     },
                     "runAsUser": {
-                      "type": "integer",
-                      "description": "User ID of the first process of the containers of the pod."
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "User ID of the first process of the containers of the pod. Defaults to `securityContext.container.runAsUser`, `null` leaves it out."
                     },
                     "seLinuxChangePolicy": {
                       "type": "string",

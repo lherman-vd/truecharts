@@ -167,6 +167,93 @@ tests:
               - name: S6_READ_ONLY_ROOT
                 value: "1"
 
+  - it: should create the correct fixed envs when running as root and fsGroup set to null
+    set:
+      image: *image
+      TZ: Europe/London
+      securityContext:
+        container:
+          runAsUser: 0
+          runAsGroup: 0
+          runAsNonRoot: false
+        pod:
+          fsGroup: null
+      workload:
+        workload-name:
+          enabled: true
+          primary: true
+          type: Deployment
+          podSpec:
+            containers:
+              container-name1:
+                enabled: true
+                primary: true
+                imageSelector: image
+                probes: *probes
+    asserts:
+      - documentIndex: &deploymentDoc 0
+        isKind:
+          of: Deployment
+      - documentIndex: *deploymentDoc
+        equal:
+          path: spec.template.spec.containers[0].env
+          value:
+            - name: TZ
+              value: Europe/London
+            - name: UMASK
+              value: "0022"
+            - name: UMASK_SET
+              value: "0022"
+            - name: NVIDIA_VISIBLE_DEVICES
+              value: void
+            - name: PUID
+              value: "568"
+            - name: USER_ID
+              value: "568"
+            - name: UID
+              value: "568"
+            - name: S6_READ_ONLY_ROOT
+              value: "1"
+
+  - it: should not create the PUID and PGID envs when runAsUser and runAsGroup are set to null
+    set:
+      image: *image
+      TZ: Europe/London
+      securityContext:
+        container:
+          runAsUser: null
+          runAsGroup: null
+      workload:
+        workload-name:
+          enabled: true
+          primary: true
+          type: Deployment
+          podSpec:
+            containers:
+              container-name1:
+                enabled: true
+                primary: true
+                imageSelector: image
+                probes: *probes
+    asserts:
+      - documentIndex: &deploymentDoc 0
+        isKind:
+          of: Deployment
+      - documentIndex: *deploymentDoc
+        equal:
+          path: spec.template.spec.containers[0].env
+          value:
+            - name: TZ
+              value: Europe/London
+            - name: UMASK
+              value: "0022"
+            - name: UMASK_SET
+              value: "0022"
+            - name: NVIDIA_VISIBLE_DEVICES
+              value: void
+            - name: S6_READ_ONLY_ROOT
+              value: "1"
+
   - it: should create the correct fixed envs when running as root and not readonly
     set:
       image: *image

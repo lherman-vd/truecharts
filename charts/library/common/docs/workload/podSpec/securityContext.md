@@ -31,12 +31,12 @@ Pod-level security context.
 
 ## `fsGroup`
 
-Group ID applied to mounted volumes.
+Group ID applied to mounted volumes. Set it to `null` to leave it out of the pod, so the cluster sets it (for example OpenShift, which assigns a group from the range of the namespace).
 
 | Field | Value |
 | --- | --- |
 | Key | `workload.$name.podSpec.securityContext.fsGroup` |
-| Type | `int` |
+| Type | `int or null` |
 | Required | ❌ |
 | Helm `tpl` | ❌ |
 | Default | `568` |

@@ -73,12 +73,12 @@ Name of the profile loaded on the node, with the `Localhost` type.
 
 ## `fsGroup`
 
-Group ID owning the volumes of the pod, and the files created in them.
+Group ID owning the volumes of the pod, and the files created in them. Defaults to `securityContext.pod.fsGroup`, `null` leaves it out.
 
 | Field | Value |
 | --- | --- |
 | Key | `persistence.$name.volsync[].dest.moverSecurityContext.fsGroup` |
-| Type | `int` |
+| Type | `int or null` |
 | Required | ❌ |
 | Helm `tpl` | ❌ |
 | Default | unset |
@@ -102,12 +102,12 @@ Whether the ownership of the volumes is changed on mount.
 
 ## `runAsGroup`
 
-Group ID of the first process of the containers of the pod.
+Group ID of the first process of the containers of the pod. Defaults to `securityContext.container.runAsGroup`, `null` leaves it out.
 
 | Field | Value |
 | --- | --- |
 | Key | `persistence.$name.volsync[].dest.moverSecurityContext.runAsGroup` |
-| Type | `int` |
+| Type | `int or null` |
 | Required | ❌ |
 | Helm `tpl` | ❌ |
 | Default | unset |
@@ -130,12 +130,12 @@ Whether the containers of the pod must run as a non-root user.
 
 ## `runAsUser`
 
-User ID of the first process of the containers of the pod.
+User ID of the first process of the containers of the pod. Defaults to `securityContext.container.runAsUser`, `null` leaves it out.
 
 | Field | Value |
 | --- | --- |
 | Key | `persistence.$name.volsync[].dest.moverSecurityContext.runAsUser` |
-| Type | `int` |
+| Type | `int or null` |
 | Required | ❌ |
 | Helm `tpl` | ❌ |
 | Default | unset |

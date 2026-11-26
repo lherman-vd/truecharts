@@ -142,6 +142,12 @@ objectData:
         "fsGroup" $podSecCtx.fsGroup
         "fsGroupChangePolicy" $podSecCtx.fsGroupChangePolicy
         "seccompProfile" (dict "type" "RuntimeDefault") -}}
+  {{/* A null ID is left out, so the cluster sets it (eg OpenShift) */}}
+  {{- range $key := (list "runAsUser" "runAsGroup" "fsGroup") -}}
+    {{- if kindIs "invalid" (get $podSecurityContext $key) -}}
+      {{- $_ := unset $podSecurityContext $key -}}
+    {{- end -}}
+  {{- end -}}
   {{- $_ := set $spec "podSecurityContext" (mustMergeOverwrite $podSecurityContext ($objectData.podSecurityContext | default dict)) -}}
 
   {{/* Default container security contexts (restricted), user patches are merged over them */}}

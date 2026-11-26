@@ -321,6 +321,56 @@ tests:
               - 568
             sysctls: []
 
+  - it: should leave out fsGroup set to null from "global"
+    set:
+      securityContext:
+        pod:
+          fsGroup: null
+      workload:
+        workload-name1:
+          enabled: true
+          primary: true
+          type: StatefulSet
+          podSpec: {}
+    asserts:
+      - documentIndex: &statefulSetDoc 0
+        isKind:
+          of: StatefulSet
+      - documentIndex: *statefulSetDoc
+        equal:
+          path: spec.template.spec.securityContext
+          value:
+            fsGroupChangePolicy: OnRootMismatch
+            supplementalGroups:
+              - 568
+            sysctls: []
+
+  - it: should leave out fsGroup set to null on pod level
+    set:
+      securityContext:
+        pod:
+          fsGroup: 1000
+      workload:
+        workload-name1:
+          enabled: true
+          primary: true
+          type: StatefulSet
+          podSpec:
+            securityContext:
+              fsGroup: null
+    asserts:
+      - documentIndex: &statefulSetDoc 0
+        isKind:
+          of: StatefulSet
+      - documentIndex: *statefulSetDoc
+        equal:
+          path: spec.template.spec.securityContext
+          value:
+            fsGroupChangePolicy: OnRootMismatch
+            supplementalGroups:
+              - 568
+            sysctls: []
+
   - it: should pass with no sysctls port_start automatically appended based on services when port is higher than 1024
     set:
       workload:
@@ -567,7 +617,7 @@ tests:
           podSpec: {}
     asserts:
       - failedTemplate:
-          errorPattern: 'at ''/securityContext/pod/fsGroup'': got string, want integer'
+          errorPattern: 'at ''/securityContext/pod/fsGroup'': got string, want null or integer'
 
   - it: should fail with empty fsGroupChangePolicy
     set:

@@ -97,7 +97,11 @@ podSpec:
               {{- $user = $vol.user -}}
             {{- end -}}
 
-            {{- $group := $.Values.securityContext.pod.fsGroup -}}
+            {{/* A null fsGroup leaves the group unchanged */}}
+            {{- $group := "" -}}
+            {{- if not (kindIs "invalid" $.Values.securityContext.pod.fsGroup) -}}
+              {{- $group = $.Values.securityContext.pod.fsGroup -}}
+            {{- end -}}
             {{- if $vol.group -}}
               {{- $group = $vol.group -}}
             {{- end -}}

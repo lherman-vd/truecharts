@@ -979,6 +979,37 @@ tests:
           path: spec.podSecurityContext.fsGroup
           value: 2002
 
+  - it: should leave out null IDs of the security context of the dependency
+    template: common.yaml
+    set:
+      dependencies:
+        valkey:
+          depconfig:
+            password: test-password
+          enabled: true
+          mode: operator
+          securityContext:
+            container:
+              runAsUser: null
+              runAsGroup: null
+            pod:
+              fsGroup: null
+    asserts:
+      - documentSelector: *clusterDoc
+        equal:
+          path: spec.podSecurityContext
+          value:
+            runAsNonRoot: true
+            fsGroupChangePolicy: OnRootMismatch
+            seccompProfile:
+              type: RuntimeDefault
+      - documentSelector: *clusterDoc
+        notExists:
+          path: spec.containers[0].securityContext.runAsUser
+      - documentSelector: *clusterDoc
+        notExists:
+          path: spec.containers[0].securityContext.runAsGroup
+
   - it: should use the global pvcRetain fallback when retain is not set
     template: common.yaml
     set:

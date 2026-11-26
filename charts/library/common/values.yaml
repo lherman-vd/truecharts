@@ -104,6 +104,8 @@ chartContext:
 securityContext:
   # -- Container security context for all containers
   # Can be overruled per container
+  # runAsUser, runAsGroup and pod.fsGroup can be set to null,
+  # so the cluster sets them (eg OpenShift)
   container:
     runAsUser: 568
     runAsGroup: 568

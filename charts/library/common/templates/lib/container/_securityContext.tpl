@@ -11,8 +11,12 @@ objectData: The object data to be used to render the container.
   {{/* Initialize from the "global" options */}}
   {{- $secContext := fromJson (include "tc.v1.common.lib.container.securityContext.calculate" (dict "rootCtx" $rootCtx "objectData" $objectData)) }}
 runAsNonRoot: {{ $secContext.runAsNonRoot }}
+{{- if not (kindIs "invalid" $secContext.runAsUser) }}
 runAsUser: {{ $secContext.runAsUser }}
+{{- end }}
+{{- if not (kindIs "invalid" $secContext.runAsGroup) }}
 runAsGroup: {{ $secContext.runAsGroup }}
+{{- end }}
 readOnlyRootFilesystem: {{ $secContext.readOnlyRootFilesystem }}
 allowPrivilegeEscalation: {{ $secContext.allowPrivilegeEscalation }}
 privileged: {{ $secContext.privileged }}
@@ -78,11 +82,11 @@ objectData: The object data to be used to render the container.
     {{- $secContext = mustMergeOverwrite $secContext . -}}
   {{- end -}}
 
-  {{/* Validations, as we might endup with null values after merge */}}
+  {{/* Null is allowed, it leaves the ID to the image or the cluster (eg OpenShift) */}}
   {{- range $key := (list "runAsUser" "runAsGroup") -}}
     {{- $value := (get $secContext $key) -}}
-    {{- if not (mustHas (kindOf $value) (list "float64" "int" "int64")) -}}
-      {{- fail (printf "Container - Expected [securityContext.%s] to be [int], but got [%v] of type [%s]" $key $value (kindOf $value)) -}}
+    {{- if not (mustHas (kindOf $value) (list "float64" "int" "int64" "invalid")) -}}
+      {{- fail (printf "Container - Expected [securityContext.%s] to be [int] or [null], but got [%v] of type [%s]" $key $value (kindOf $value)) -}}
     {{- end -}}
   {{- end -}}
 
@@ -92,7 +96,8 @@ objectData: The object data to be used to render the container.
     {{- $ownRunAsNonRoot = . -}}
   {{- end -}}
   {{- if or (not (hasKey $ownRunAsNonRoot "runAsNonRoot")) (kindIs "invalid" (get $ownRunAsNonRoot "runAsNonRoot")) -}}
-    {{- if eq (int $secContext.runAsUser) 0 -}}
+    {{/* A null runAsUser is set by the cluster, which must then pick a non-root UID */}}
+    {{- if and (not (kindIs "invalid" $secContext.runAsUser)) (eq (int $secContext.runAsUser) 0) -}}
       {{- $_ := set $secContext "runAsNonRoot" false -}}
     {{- else -}}
       {{- $_ := set $secContext "runAsNonRoot" true -}}
@@ -147,7 +152,7 @@ objectData: The object data to be used to render the container.
     files before switching to another user.
     Lets add automatically the CHOWN cap.
   */}}
-  {{- if eq (int $secContext.runAsUser) 0 -}}
+  {{- if and (not (kindIs "invalid" $secContext.runAsUser)) (eq (int $secContext.runAsUser) 0) -}}
 
     {{- if not (kindIs "bool" $secContext.capabilities.disableS6Caps) -}}
       {{- fail (printf "Container - Expected [securityContext.capabilities.disableS6Caps] to be [bool], but got [%s] of type [%s]" $secContext.capabilities.disableS6Caps (kindOf $secContext.capabilities.disableS6Caps)) -}}

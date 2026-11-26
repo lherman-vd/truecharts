@@ -80,12 +80,12 @@ Kind of seccomp profile: `RuntimeDefault` for the profile of the container runti
 
 ## `runAsUser`
 
-User ID the container process runs as (`runAsUser`).
+User ID the container process runs as (`runAsUser`). Set it to `null` to leave it out of the container, so the image or the cluster sets it (for example OpenShift, which assigns a UID from the range of the namespace). Helm drops a `null` that overrides a value set by the chart itself, and the default of common is used then. Dependencies have their own defaults, set them in `dependencies.$name.securityContext`.
 
 | Field | Value |
 | --- | --- |
 | Key | `workload.$name.podSpec.containers.$name.securityContext.runAsUser` |
-| Type | `int` |
+| Type | `int or null` |
 | Required | ✅ |
 | Helm `tpl` | ❌ |
 | Default | `568` |
@@ -94,12 +94,12 @@ User ID the container process runs as (`runAsUser`).
 
 ## `runAsGroup`
 
-Group ID the container process runs as (`runAsGroup`).
+Group ID the container process runs as (`runAsGroup`). Set it to `null` to leave it out of the container, so the image or the cluster sets it.
 
 | Field | Value |
 | --- | --- |
 | Key | `workload.$name.podSpec.containers.$name.securityContext.runAsGroup` |
-| Type | `int` |
+| Type | `int or null` |
 | Required | ✅ |
 | Helm `tpl` | ❌ |
 | Default | `568` |

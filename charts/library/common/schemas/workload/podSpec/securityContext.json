@@ -3,8 +3,11 @@
   "type": "object",
   "properties": {
     "fsGroup": {
-      "type": "integer",
-      "description": "Group ID applied to mounted volumes.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "Group ID applied to mounted volumes. Set it to `null` to leave it out of the pod, so the cluster sets it (for example OpenShift, which assigns a group from the range of the namespace).",
       "default": 568
     },
     "fsGroupChangePolicy": {
